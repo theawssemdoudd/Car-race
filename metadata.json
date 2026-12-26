@@ -1,0 +1,6 @@
+{
+  "name": "حلبة الغروب",
+  "description": "لعبة سباق سيارات ثلاثية الأبعاد بمسارات صحراوية وجبلية مع إضاءة غروب وليل ونهار، وفيزياء انجراف ونيترو ومنافسين بالذكاء الاصطناعي.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
