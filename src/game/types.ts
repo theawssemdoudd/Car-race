@@ -1,36 +1,182 @@
-export type GamePhase = 'menu' | 'countdown' | 'racing' | 'paused' | 'finished';
+export type Language = 'ar' | 'en' | 'fr';
 
-export type TrackId = 'desert' | 'mountain';
+export type GamePhase =
+  | 'menu'
+  | 'garage'
+  | 'countdown'
+  | 'racing'
+  | 'paused'
+  | 'finished'
+  | 'replay';
 
-export type TimeOfDay = 'sunset' | 'night' | 'day';
+export type GameMode = 'circuit' | 'timetrial' | 'drift' | 'pursuit' | 'freedrive';
+
+export type TrackId = 'desert' | 'city' | 'coast' | 'mountain' | 'circuit';
+
+export type TimeOfDay = 'sunset' | 'day' | 'night' | 'auto';
+
+export type WeatherType = 'clear' | 'rain' | 'fog' | 'dust';
 
 export type CameraMode = 'chase' | 'hood' | 'overview';
 
-export interface CarPreset {
-  id: string;
-  name: string;
-  color: string;
+export type Difficulty = 'easy' | 'medium' | 'hard';
+
+export type GraphicsQuality = 'low' | 'medium' | 'high';
+
+export type VehicleClass = 'street' | 'sport' | 'muscle' | 'supercar';
+
+export type ChassisStyle = 'coupe' | 'muscle' | 'gt' | 'hyper' | 'suv' | 'rally';
+
+export type RimStyle = 'sport' | 'classic' | 'aero' | 'turbine';
+
+export type SpoilerStyle = 'none' | 'lip' | 'gt' | 'aero';
+
+export type BodyKitStyle = 'stock' | 'street' | 'wide' | 'track';
+
+export type DecalStyle = 'none' | 'center' | 'dual' | 'side';
+
+export type UpgradeKey = 'engine' | 'turbo' | 'brakes' | 'suspension' | 'tires' | 'transmission';
+
+export interface VehicleUpgrades {
+  engine: number; // 0..3
+  turbo: number; // 0..3
+  brakes: number; // 0..3
+  suspension: number; // 0..3
+  tires: number; // 0..3
+  transmission: number; // 0..3
+}
+
+export interface VehicleCustomization {
+  paint: string;
   accent: string;
   stripe: string;
-  topSpeedKmh: number;
-  acceleration: number;
-  handling: number;
-  stats: {
+  rimStyle: RimStyle;
+  rimColor: string;
+  spoiler: SpoilerStyle;
+  bodyKit: BodyKitStyle;
+  decal: DecalStyle;
+}
+
+export interface VehicleSpec {
+  id: string;
+  name: { ar: string; en: string; fr: string };
+  vehicleClass: VehicleClass;
+  chassis: ChassisStyle;
+  price: number;
+  defaultColors: { body: string; accent: string; stripe: string };
+  defaultSpoiler: SpoilerStyle;
+  base: {
+    topSpeedKmh: number;
+    acceleration: number;
+    handling: number;
+    braking: number;
+    grip: number;
+    drift: number;
+    weight: number;
+  };
+  displayStats: {
     speed: number;
     accel: number;
-    grip: number;
+    handling: number;
+    braking: number;
   };
 }
 
 export interface TrackConfig {
   id: TrackId;
-  name: string;
-  subtitle: string;
+  name: { ar: string; en: string; fr: string };
+  subtitle: { ar: string; en: string; fr: string };
   roadWidth: number;
   laps: number;
-  /** Control points in XZ plane (Y=elevation) for closed CatmullRom spline */
+  defaultTime: TimeOfDay;
+  defaultWeather: WeatherType;
+  targetGoldMs: number;
+  targetDriftScore: number;
   points: Array<[number, number, number]>;
   boostIndices: number[];
+}
+
+export interface CareerEvent {
+  id: string;
+  index: number;
+  title: { ar: string; en: string; fr: string };
+  trackId: TrackId;
+  mode: GameMode;
+  difficulty: Difficulty;
+  timeOfDay: TimeOfDay;
+  weather: WeatherType;
+  laps: number;
+  rewardCr: number;
+  targetValue?: number; // time ms or drift score or pursuit sec
+  unlockStarsRequired: number;
+}
+
+export interface AchievementDef {
+  id: string;
+  title: { ar: string; en: string; fr: string };
+  desc: { ar: string; en: string; fr: string };
+  rewardCr: number;
+}
+
+export interface DailyChallenge {
+  id: string;
+  title: { ar: string; en: string; fr: string };
+  mode: GameMode;
+  trackId: TrackId;
+  target: number;
+  progress: number;
+  rewardCr: number;
+  completed: boolean;
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  playerName: string;
+  vehicleName: string;
+  trackId: TrackId;
+  mode: GameMode;
+  score: number; // ms (lower is better for circuit/timetrial) or points (higher for drift/pursuit)
+  date: string;
+}
+
+export interface GameSettings {
+  language: Language;
+  graphicsQuality: GraphicsQuality;
+  difficulty: Difficulty;
+  engineVolume: number; // 0..1
+  sfxVolume: number; // 0..1
+  muted: boolean;
+  touchSensitivity: number; // 0.6..1.5
+  cameraShake: boolean;
+  tiltSteering: boolean;
+}
+
+export interface PlayerProfile {
+  version: number;
+  playerName: string;
+  credits: number;
+  xp: number;
+  level: number;
+  selectedCarId: string;
+  ownedCars: string[];
+  upgrades: Record<string, VehicleUpgrades>;
+  customizations: Record<string, VehicleCustomization>;
+  careerStars: Record<string, number>; // eventId -> 0..3
+  unlockedAchievements: string[];
+  dailyDate: string;
+  dailyChallenges: DailyChallenge[];
+  stats: {
+    racesCompleted: number;
+    wins: number;
+    totalDriftScore: number;
+    pursuitsEscaped: number;
+    distanceKm: number;
+    maxSpeedKmh: number;
+    carsBought: number;
+  };
+  bestTimesMs: Record<string, number>;
+  leaderboards: LeaderboardEntry[];
+  settings: GameSettings;
 }
 
 export interface MinimapPoint {
@@ -45,6 +191,7 @@ export interface MinimapRacer {
   angle: number;
   color: string;
   isPlayer: boolean;
+  role: 'player' | 'ai' | 'police' | 'traffic';
 }
 
 export interface RaceResultEntry {
@@ -58,9 +205,36 @@ export interface RaceResultEntry {
   finished: boolean;
 }
 
+export interface ReplayFrame {
+  t: number;
+  x: number;
+  y: number;
+  z: number;
+  heading: number;
+  speed: number;
+  steerAngle: number;
+  isNitro: boolean;
+  isDrifting: boolean;
+}
+
+export interface RewardSummary {
+  baseCr: number;
+  bonusCr: number;
+  totalCr: number;
+  xpEarned: number;
+  starsEarned: number;
+  newAchievements: string[];
+  dailyCompleted: string[];
+  isNewRecord?: boolean;
+}
+
 export interface HudSnapshot {
   phase: GamePhase;
-  countdownValue: number; // 3, 2, 1, 0 (GO)
+  mode: GameMode;
+  trackId: TrackId;
+  timeOfDay: TimeOfDay;
+  weather: WeatherType;
+  countdownValue: number; // 3, 2, 1, 0
   speedKmh: number;
   rpmRatio: number; // 0..1
   gear: number; // 1..6
@@ -68,131 +242,47 @@ export interface HudSnapshot {
   isNitroActive: boolean;
   isDrifting: boolean;
   driftScore: number;
+  driftCombo: number;
+  currentDriftChain: number;
+  damage: number; // 0..100 (0 = pristine, 100 = wrecked)
   lap: number;
   totalLaps: number;
   position: number;
   totalRacers: number;
   raceTimeMs: number;
+  timeRemainingMs: number; // for drift/pursuit
   currentLapMs: number;
   bestLapMs: number | null;
   lastLapMs: number | null;
   wrongWay: boolean;
   cameraMode: CameraMode;
   muted: boolean;
+  // Police Pursuit state
+  heatLevel: number; // 0..3
+  bustProgress: number; // 0..1
+  escapeProgress: number; // 0..1
+  pursuitScore: number;
+  busted: boolean;
+  escaped: boolean;
+  policeCount: number;
+  // Replay state
+  hasReplay: boolean;
+  replayProgress: number;
+  // Results
   minimapRacers: MinimapRacer[];
   results: RaceResultEntry[];
   newRecord: boolean;
-  savedBestRaceMs: number | null;
-  savedBestLapMs: number | null;
+  rewards: RewardSummary | null;
+  careerEventId: string | null;
   webglError: string | null;
 }
 
-export interface SavedRecord {
-  bestRaceMs: number | null;
-  bestLapMs: number | null;
+export interface ActiveRaceConfig {
+  trackId: TrackId;
+  mode: GameMode;
+  timeOfDay: TimeOfDay;
+  weather: WeatherType;
+  difficulty: Difficulty;
+  laps?: number;
+  careerEventId?: string | null;
 }
-
-export const CAR_PRESETS: CarPreset[] = [
-  {
-    id: 'falcon-red',
-    name: 'صقر الغروب',
-    color: '#d93829',
-    accent: '#181b22',
-    stripe: '#f5b041',
-    topSpeedKmh: 268,
-    acceleration: 29.5,
-    handling: 2.38,
-    stats: { speed: 90, accel: 86, grip: 84 },
-  },
-  {
-    id: 'oasis-cyan',
-    name: 'نجم الواحة',
-    color: '#0e9ab8',
-    accent: '#121820',
-    stripe: '#e8f7fa',
-    topSpeedKmh: 256,
-    acceleration: 31.8,
-    handling: 2.62,
-    stats: { speed: 84, accel: 94, grip: 94 },
-  },
-  {
-    id: 'solar-gold',
-    name: 'شعاع الرمال',
-    color: '#d99118',
-    accent: '#171513',
-    stripe: '#fff4d6',
-    topSpeedKmh: 278,
-    acceleration: 28.0,
-    handling: 2.28,
-    stats: { speed: 96, accel: 82, grip: 80 },
-  },
-];
-
-export const AI_DRIVERS = [
-  { id: 'ai-1', name: 'طارق المنصور', color: '#2e6de6', accent: '#121620', stripe: '#dce8ff', skill: 0.945 },
-  { id: 'ai-2', name: 'ليلى الحربي', color: '#1f9e6b', accent: '#101a16', stripe: '#d7f5e8', skill: 0.91 },
-  { id: 'ai-3', name: 'خالد العتيبي', color: '#e3e7ed', accent: '#181c24', stripe: '#d93829', skill: 0.875 },
-];
-
-export const TRACK_CONFIGS: Record<TrackId, TrackConfig> = {
-  desert: {
-    id: 'desert',
-    name: 'حلبة الصحراء',
-    subtitle: 'منعطفات سريعة ومستقيمات مفتوحة',
-    roadWidth: 16.5,
-    laps: 3,
-    points: [
-      [0, 0, 0],
-      [0, 0, -95],
-      [18, 0.5, -175],
-      [95, 1.2, -215],
-      [185, 0.6, -185],
-      [225, 0, -105],
-      [180, 0, -32],
-      [115, 0.4, 22],
-      [148, 0.8, 108],
-      [98, 0.3, 178],
-      [14, 0, 160],
-      [-28, 0, 92],
-      [-10, 0, 42],
-    ],
-    boostIndices: [14, 48, 92, 134, 172],
-  },
-  mountain: {
-    id: 'mountain',
-    name: 'منعطفات الجبل',
-    subtitle: 'مسار تقني بتموّجات ومرتفعات',
-    roadWidth: 15.0,
-    laps: 3,
-    points: [
-      [0, 0, 0],
-      [0, 0, -86],
-      [22, 2.5, -155],
-      [-15, 6.0, -215],
-      [48, 7.5, -268],
-      [135, 4.5, -252],
-      [188, 1.5, -188],
-      [145, 0.5, -122],
-      [212, 3.0, -52],
-      [196, 5.2, 42],
-      [126, 3.5, 118],
-      [62, 1.2, 92],
-      [18, 0.4, 148],
-      [-55, 0, 128],
-      [-42, 0, 58],
-    ],
-    boostIndices: [18, 56, 104, 148, 184],
-  },
-};
-
-export const TIME_LABELS: Record<TimeOfDay, string> = {
-  sunset: 'غروب',
-  night: 'ليل',
-  day: 'نهار',
-};
-
-export const CAMERA_LABELS: Record<CameraMode, string> = {
-  chase: 'خلفية',
-  hood: 'أمامية',
-  overview: 'علوية',
-};

@@ -4,9 +4,10 @@ interface MinimapProps {
   path: MinimapPoint[];
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number } | null;
   racers: MinimapRacer[];
+  label?: string;
 }
 
-export function Minimap({ path, bounds, racers }: MinimapProps) {
+export function Minimap({ path, bounds, racers, label = 'Minimap' }: MinimapProps) {
   if (!bounds || path.length < 3) return null;
 
   const size = 128;
@@ -26,10 +27,14 @@ export function Minimap({ path, bounds, racers }: MinimapProps) {
       .join(' ') + ' Z';
 
   const startPt = path[0];
+  const traffic = racers.filter((r) => r.role === 'traffic');
+  const aiRacers = racers.filter((r) => r.role === 'ai');
+  const police = racers.filter((r) => r.role === 'police');
+  const players = racers.filter((r) => r.isPlayer);
 
   return (
-    <div className="hud-surface rounded-xl p-2 w-[136px] h-[136px] flex items-center justify-center">
-      <svg viewBox={`0 0 ${size} ${size}`} className="w-full h-full" aria-label="خريطة المسار">
+    <div className="hud-surface rounded-xl p-1.5 w-[108px] h-[108px] sm:w-[136px] sm:h-[136px] flex items-center justify-center">
+      <svg viewBox={`0 0 ${size} ${size}`} className="w-full h-full" aria-label={label}>
         <path
           d={dAttr}
           fill="none"
@@ -44,7 +49,6 @@ export function Minimap({ path, bounds, racers }: MinimapProps) {
           strokeWidth={2.6}
           strokeLinejoin="round"
         />
-        {/* Start/finish marker */}
         <circle
           cx={projectX(startPt.x)}
           cy={projectY(startPt.z)}
@@ -53,34 +57,58 @@ export function Minimap({ path, bounds, racers }: MinimapProps) {
           stroke="#0b0d11"
           strokeWidth={1.2}
         />
-        {/* Opponents */}
-        {racers
-          .filter((r) => !r.isPlayer)
-          .map((r) => (
+        {traffic.map((r) => (
+          <circle
+            key={r.id}
+            cx={projectX(r.x)}
+            cy={projectY(r.z)}
+            r={2.2}
+            fill="#94a3b8"
+            opacity={0.78}
+          />
+        ))}
+        {aiRacers.map((r) => (
+          <circle
+            key={r.id}
+            cx={projectX(r.x)}
+            cy={projectY(r.z)}
+            r={3.5}
+            fill={r.color}
+            stroke="#0b0d11"
+            strokeWidth={1.1}
+          />
+        ))}
+        {police.map((r) => (
+          <g key={r.id}>
             <circle
-              key={r.id}
+              cx={projectX(r.x)}
+              cy={projectY(r.z)}
+              r={5.2}
+              fill="rgba(239,68,68,0.28)"
+              stroke="#60a5fa"
+              strokeWidth={1}
+            />
+            <circle
               cx={projectX(r.x)}
               cy={projectY(r.z)}
               r={3.4}
-              fill={r.color}
-              stroke="#0b0d11"
+              fill="#ef4444"
+              stroke="#ffffff"
               strokeWidth={1.1}
             />
-          ))}
-        {/* Player marker drawn on top */}
-        {racers
-          .filter((r) => r.isPlayer)
-          .map((r) => (
-            <circle
-              key={r.id}
-              cx={projectX(r.x)}
-              cy={projectY(r.z)}
-              r={5}
-              fill={r.color}
-              stroke="#ffffff"
-              strokeWidth={1.8}
-            />
-          ))}
+          </g>
+        ))}
+        {players.map((r) => (
+          <circle
+            key={r.id}
+            cx={projectX(r.x)}
+            cy={projectY(r.z)}
+            r={5}
+            fill={r.color}
+            stroke="#ffffff"
+            strokeWidth={1.8}
+          />
+        ))}
       </svg>
     </div>
   );
